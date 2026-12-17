@@ -10,10 +10,10 @@ import java.util.List;
 
 public final class SleepUiFormatterTest {
     @Test public void durationUsesCompactGlassesFriendlyFormat() {
-        assertEquals("0m", SleepUiFormatter.duration(0));
-        assertEquals("45m", SleepUiFormatter.duration(45));
-        assertEquals("7h", SleepUiFormatter.duration(420));
-        assertEquals("7h 35m", SleepUiFormatter.duration(455));
+        assertEquals("0분", SleepUiFormatter.duration(0));
+        assertEquals("45분", SleepUiFormatter.duration(45));
+        assertEquals("7시간", SleepUiFormatter.duration(420));
+        assertEquals("7시간 35분", SleepUiFormatter.duration(455));
     }
 
     @Test public void sleepListIsLimitedToSevenNewestSessions() {

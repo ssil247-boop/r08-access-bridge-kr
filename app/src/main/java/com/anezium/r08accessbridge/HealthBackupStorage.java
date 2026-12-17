@@ -49,7 +49,7 @@ final class HealthBackupStorage {
                     LEGACY_PERMISSION_REQUEST);
         }
         Toast.makeText(activity,
-                "Allow file access, then choose Export or Import again",
+                "파일 접근을 허용한 뒤 다시 내보내기나 가져오기를 누르세요",
                 Toast.LENGTH_LONG).show();
         return false;
     }

@@ -19,7 +19,7 @@ import java.util.Locale;
 import java.util.Map;
 
 final class StepHistoryChartView extends View {
-    private static final DateTimeFormatter DAY_LABEL = DateTimeFormatter.ofPattern("d MMM", Locale.US);
+    private static final DateTimeFormatter DAY_LABEL = DateTimeFormatter.ofPattern("M월 d일", Locale.KOREA);
     private final Paint grid = paint(Color.rgb(52, 69, 61));
     private final Paint bar = paint(Color.rgb(102, 242, 165));
     private final Paint text = paint(Color.rgb(161, 183, 172));
@@ -53,9 +53,9 @@ final class StepHistoryChartView extends View {
         int axisMaximum = Math.max(1_000, roundAxisMaximum(maximum));
 
         text.setTextAlign(Paint.Align.LEFT);
-        canvas.drawText("Daily steps", left, dp(15), value);
+        canvas.drawText("하루 걸음", left, dp(15), value);
         text.setTextAlign(Paint.Align.RIGHT);
-        canvas.drawText(days + " days", right, dp(15), text);
+        canvas.drawText(days + "일", right, dp(15), text);
 
         for (int index = 0; index <= 3; index++) {
             float y = top + (bottom - top) * index / 3f;

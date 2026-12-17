@@ -1,3 +1,18 @@
+> ### 한국어 번역판 (비공식)
+>
+> 이 저장소는 [Anezium/R08-Access-Bridge](https://github.com/Anezium/R08-Access-Bridge) **`v2.0.8`**
+> (커밋 `5bfb1af`, "Add native assistant Ring controls and prepare release 2.0.8 (#23)")을 그대로 복제해
+> **화면에 보이는 문구만 한국어로 번역**한 비공식 번역판입니다.
+>
+> - 원본 저작자: **Anezium** (https://github.com/Anezium) · 라이선스: **Apache License 2.0** — `LICENSE`, `NOTICE` 원문 그대로 유지
+> - 패키지명 `com.anezium.r08accessbridge`, `versionCode 43` / `versionName 2.0.8` — 원본과 동일
+> - 키 매핑·BLE·접근성 서비스·Self-arm·권한·인텐트·프로토콜 등 **동작 로직은 원본과 같습니다.** 번역은 `strings.xml`과 화면에 표시되는 문자열(메뉴, 버튼, 상태, 토스트, 다이얼로그, 설정 화면, HUD 문구)에만 적용했습니다.
+> - 기본 리소스(`res/values/strings.xml`)가 한국어이므로, 안경 OS 로케일이 영어·중국어여도 항상 한국어로 표시됩니다.
+> - 배포 APK: [releases `apk-latest`](https://github.com/ssil247-boop/r08-access-bridge-kr/releases/tag/apk-latest)의 `R08-Access-Bridge-v2.0.8-kr.apk` (디버그 키 서명)
+> - **설치 전 주의**: 원본 앱과 서명이 달라 덮어쓰기 설치가 되지 않습니다. 안경에서 기존 `R08 Access Bridge`를 삭제한 뒤 설치하고, 삭제 후에는 접근성 서비스와 자체 연결(Self-arm)을 다시 켜 주세요.
+> - 폰 컴패니언 앱(`:phone` 모듈)은 이번 번역 범위에 포함되지 않았습니다(원본 그대로).
+> - 원본의 업데이트 확인 기능은 여전히 원본 저장소(Anezium)를 바라봅니다. 원본 APK는 서명이 달라 이 번역판 위에 설치되지 않으므로, 업데이트는 이 저장소의 릴리스로 직접 설치하세요.
+
 <h1 align="center">R08 Access Bridge</h1>
 
 <p align="center">

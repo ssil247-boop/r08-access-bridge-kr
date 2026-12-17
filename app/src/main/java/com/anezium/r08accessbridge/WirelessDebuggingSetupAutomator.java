@@ -112,7 +112,7 @@ final class WirelessDebuggingSetupAutomator {
         lastConnectHost = "";
         lastConnectPort = 0;
         Log.d(TAG, "start: Wireless Debugging setup automator started");
-        service.showFeedback("Wireless Debugging setup");
+        service.showFeedback("무선 디버깅 설정 중");
         if (PrivilegedShortcutBridge.isArmed(service)) {
             Log.d(TAG, "start: bridge already armed, finishing");
             finish(BridgeProtocol.SETUP_BRIDGE_ARMED, true);
@@ -1174,7 +1174,7 @@ final class WirelessDebuggingSetupAutomator {
         active = false;
         handler.removeCallbacks(stepRunnable);
         CxrBootstrapBridge.reportWirelessSetup(status, false);
-        service.showFeedback(success ? "Wireless Debugging ready" : "Wireless setup needs a tap");
+        service.showFeedback(success ? "무선 디버깅 준비 완료" : "설정에서 한 번 더 눌러야 합니다");
         if (success) {
             handler.postDelayed(() ->
                     RingControlAccessibilityService.returnHome(service, "wireless_setup_success"), 300L);

@@ -1,11 +1,11 @@
 package com.anezium.ringhealth.domain;
 
 public enum HealthMetric {
-    HEART_RATE(0x01, 0x00, 0x75, "ЧСС", "уд/мин"),
+    HEART_RATE(0x01, 0x00, 0x75, "심박수", "bpm"),
     SPO2(0x03, 0x25, 0x5F, "SpO₂", "%"),
-    STRESS(0x08, 0x25, -1, "Стресс", "score"),
-    HRV(0x0A, 0x25, -1, "HRV", "мс"),
-    TEMPERATURE(0x0B, 0x25, 0x77, "Температура", "°C");
+    STRESS(0x08, 0x25, -1, "스트레스", "점"),
+    HRV(0x0A, 0x25, -1, "HRV", "ms"),
+    TEMPERATURE(0x0B, 0x25, 0x77, "체온", "°C");
 
     public final int manualType;
     public final int manualSub;

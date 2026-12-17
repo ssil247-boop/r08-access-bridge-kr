@@ -53,7 +53,7 @@ final class GlassesWifiSettings {
         }
 
         if (context instanceof android.app.Activity) {
-            Toast.makeText(context, "Wi-Fi settings unavailable", Toast.LENGTH_SHORT).show();
+            Toast.makeText(context, "Wi-Fi 설정을 열 수 없습니다", Toast.LENGTH_SHORT).show();
         }
     }
 

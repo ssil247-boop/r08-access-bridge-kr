@@ -72,7 +72,7 @@ internal class SelfArmWirelessDebuggingAutomator(
     fun start() {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) {
             LocalSelfArmStatus.report(service, setupState = "api_30_required")
-            service.showFeedback("Self-arm needs Android 11+")
+            service.showFeedback("혼자 연결은 안드로이드 11 이상 필요")
             return
         }
         active = true
@@ -115,7 +115,7 @@ internal class SelfArmWirelessDebuggingAutomator(
         lastConnectHost = lastPairingHost
         lastConnectPort = SelfArmWirelessAdbController.readWirelessPort()
         Log.d(TAG, "start: local self-arm wireless debugging setup started")
-        service.showFeedback("Self-arm setup")
+        service.showFeedback("혼자 연결 설정 중")
         report("starting_wireless_debugging_setup")
         if (!wifiEnabled()) {
             report("enabling_wifi")
@@ -669,7 +669,7 @@ internal class SelfArmWirelessDebuggingAutomator(
                     localSelfPairingLastError = causeChainMessage(throwable)
                     Log.w(TAG, "local self-pair bootstrap failed: $localSelfPairingLastError", throwable)
                     if (!active) return@post
-                    service.showFeedback("Self-arm failed")
+                    service.showFeedback("혼자 연결 실패")
                     finish("self_pairing_failed", false, localSelfPairingLastError)
                 }
             }
@@ -1226,7 +1226,7 @@ internal class SelfArmWirelessDebuggingAutomator(
         handler.removeCallbacks(stepRunnable)
         report(setupState, errorMessage)
         service.showFeedback(
-            if (success) "Self-arm complete" else "Self-arm needs a tap",
+            if (success) "혼자 연결 완료" else "설정에서 한 번 더 눌러야 합니다",
         )
         if (success) {
             handler.postDelayed({

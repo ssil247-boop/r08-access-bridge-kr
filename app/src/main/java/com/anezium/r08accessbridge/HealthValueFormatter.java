@@ -49,7 +49,7 @@ final class HealthValueFormatter {
     }
 
     static String timestamp(long epochMs) {
-        if (epochMs <= 0L) return "No measurements yet";
-        return new SimpleDateFormat("MMM d, HH:mm", Locale.US).format(new Date(epochMs));
+        if (epochMs <= 0L) return "측정 기록 없음";
+        return new SimpleDateFormat("M월 d일 HH:mm", Locale.KOREA).format(new Date(epochMs));
     }
 }

@@ -73,7 +73,7 @@ final class WifiEnableAutomator {
         wifiConfirmed = false;
         clickAttempts = 0;
         Log.i(TAG, "Starting Wi-Fi enable flow replyId=" + replyId);
-        service.showFeedback("Re-arm: enabling Wi-Fi");
+        service.showFeedback("다시 준비: Wi-Fi 켜는 중");
         CxrBootstrapBridge.reportReArmState(BridgeProtocol.SETUP_REARM_ENABLING_WIFI, reArmReplyId);
         openWifiSettings();
         schedule(1200L);
@@ -217,7 +217,7 @@ final class WifiEnableAutomator {
         active = false;
         Log.i(TAG, "Wi-Fi confirmed ON, enabling adb-wifi");
         CxrBootstrapBridge.reportReArmState(BridgeProtocol.SETUP_REARM_WIFI_ON, reArmReplyId);
-        service.showFeedback("Re-arm: Wi-Fi on, enabling ADB");
+        service.showFeedback("다시 준비: Wi-Fi 켜짐, ADB 준비 중");
         // Navigate away from Wi-Fi settings so the accessibility window doesn't block.
         try {
             service.performGlobalAction(android.accessibilityservice.AccessibilityService.GLOBAL_ACTION_HOME);
@@ -260,7 +260,7 @@ final class WifiEnableAutomator {
                 }
                 Log.i(TAG, "Re-arm TLS port=" + port);
                 CxrBootstrapBridge.reportReArmReady(reArmReplyId, port);
-                service.showFeedback("Re-arm: ADB port " + port);
+                service.showFeedback("다시 준비: ADB 포트 " + port);
                 handler.postDelayed(() ->
                         RingControlAccessibilityService.returnHome(service, "rearm_port_ready"), 300L);
             });
@@ -274,7 +274,7 @@ final class WifiEnableAutomator {
         if (!success) {
             Log.w(TAG, "Wi-Fi enable flow failed: " + reason);
             CxrBootstrapBridge.reportReArmState(BridgeProtocol.SETUP_REARM_WIFI_TIMEOUT, reArmReplyId);
-            service.showFeedback("Re-arm failed: " + reason);
+            service.showFeedback("다시 준비 실패: " + reason);
         }
     }
 

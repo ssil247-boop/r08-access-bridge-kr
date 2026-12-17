@@ -81,7 +81,7 @@ final class HealthHistoryChartView extends View {
                     + range.durationMs() * index / 4L;
             text.setTextAlign(index == 0 ? Paint.Align.LEFT
                     : index == 4 ? Paint.Align.RIGHT : Paint.Align.CENTER);
-            String label = range.tickLabel(time, Locale.US, TimeZone.getDefault());
+            String label = range.tickLabel(time, Locale.KOREA, TimeZone.getDefault());
             canvas.drawText(label, x, getHeight() - dp(6), text);
         }
         text.setTextAlign(Paint.Align.LEFT);

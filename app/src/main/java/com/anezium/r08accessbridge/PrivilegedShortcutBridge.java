@@ -176,7 +176,7 @@ final class PrivilegedShortcutBridge {
     }
 
     static String statusLabel(Context context) {
-        return isArmed(context) ? "Bridge armed" : "Phone bridge needed";
+        return isArmed(context) ? "브리지 준비됨" : "폰 브리지 필요";
     }
 
     static String bridgeDirPath(Context context) {

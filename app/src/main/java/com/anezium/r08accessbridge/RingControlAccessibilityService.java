@@ -153,14 +153,14 @@ public final class RingControlAccessibilityService extends AccessibilityService
             String command = intent.getStringExtra(EXTRA_COMMAND);
             if (COMMAND_RECONNECT.equals(command)) {
                 Log.d(TAG, "Manual reconnect requested");
-                showFeedback("Pair / reconnect started");
+                showFeedback("페어링 / 다시 연결을 시작합니다");
                 if (bleController != null) {
                     bleController.reconnect();
                 }
             } else if (COMMAND_FORGET_R08.equals(command)) {
                 if (bleController != null) {
                     bleController.forgetBondedR08(submitted -> mainHandler.post(() ->
-                            showFeedback(submitted ? "R08 forget requested" : "No bonded R08 found")));
+                            showFeedback(submitted ? "R08 연결 해제를 요청했습니다" : "페어링된 R08이 없습니다")));
                 }
             } else if (COMMAND_CONFIGURE_TOUCH.equals(command)) {
                 setTouchMode(true);
@@ -174,7 +174,7 @@ public final class RingControlAccessibilityService extends AccessibilityService
                 setRingBatteryIndicatorEnabled(intent.getBooleanExtra(EXTRA_ENABLED, true));
             } else if (COMMAND_PROBE_APP_TYPE.equals(command)) {
                 int appType = intent.getIntExtra(EXTRA_APP_TYPE, -1);
-                showFeedback("Probe appType " + appType);
+                showFeedback("AppType " + appType + " 테스트");
                 if (bleController != null && appType >= 0 && appType <= 255) {
                     Log.d(TAG, "Probe appType requested appType=" + appType);
                     bleController.configureProbeAppType(appType);
@@ -270,7 +270,7 @@ public final class RingControlAccessibilityService extends AccessibilityService
         RingModeSettings.setFastNavigationMode(this, enabled);
         resetLauncherDirectionStreak();
         if (showModeFeedback) {
-            showFeedback(enabled ? "Fast mode" : "Stable mode");
+            showFeedback(enabled ? "빠름 모드" : "안정 모드");
         }
         Log.d(TAG, "Fast navigation mode=" + enabled);
     }
@@ -978,10 +978,10 @@ public final class RingControlAccessibilityService extends AccessibilityService
                 return;
             }
             lastBackAt = now;
-            showFeedback("Back");
+            showFeedback("뒤로");
         } else if (command == RingCommand.LONG_PRESS) {
             resetLauncherDirectionStreak();
-            showFeedback("Long press");
+            showFeedback("길게 누르기");
         } else {
             resetLauncherDirectionStreak();
         }
@@ -1116,7 +1116,7 @@ public final class RingControlAccessibilityService extends AccessibilityService
     }
 
     private void executeTapAction(RingTapAction action, String source, int tapCount, String launchPackage) {
-        executeMappedAction(action, source, tapCount >= 4 ? "Quadruple tap" : "Triple tap", launchPackage);
+        executeMappedAction(action, source, tapCount >= 4 ? "네 번 누르기" : "세 번 누르기", launchPackage);
     }
 
     private void executeMappedAction(RingTapAction action, String source, String noActionLabel) {
@@ -1125,20 +1125,20 @@ public final class RingControlAccessibilityService extends AccessibilityService
 
     private void executeMappedAction(RingTapAction action, String source, String noActionLabel, String launchPackage) {
         if (action == RingTapAction.NONE) {
-            showFeedback(noActionLabel + ": no action");
+            showFeedback(noActionLabel + " · 동작 없음");
             return;
         }
         String feedback = action == RingTapAction.LAUNCH_APP
                 ? launchAppFeedback(launchPackage)
                 : action.feedback(this);
         if (feedback == null) {
-            showFeedback(noActionLabel + ": no action");
+            showFeedback(noActionLabel + " · 동작 없음");
             return;
         }
         showFeedback(feedback);
         if (!action.execute(this, navigator, launchPackage)) {
             if (action == RingTapAction.VIDEO_RECORD_TOGGLE || action == RingTapAction.AUDIO_RECORD_TOGGLE) {
-                showFeedback("Native recording unavailable; wait for the service");
+                showFeedback("녹화를 쓸 수 없습니다. 서비스가 준비될 때까지 기다리세요");
             }
             Log.w(TAG, "Mapped action failed action=" + action.id() + " source=" + source);
         }
@@ -1173,8 +1173,8 @@ public final class RingControlAccessibilityService extends AccessibilityService
     }
 
     private String comboFeedbackLabel(int tapCount, boolean swipeUp) {
-        return (tapCount == 1 ? "1 tap + swipe " : "2 taps + swipe ")
-                + (swipeUp ? "up" : "down");
+        return (tapCount == 1 ? "1회 누름 + " : "2회 누름 + ")
+                + (swipeUp ? "위로 밀기" : "아래로 밀기");
     }
 
     private String comboSourceSuffix(int tapCount, boolean swipeUp) {

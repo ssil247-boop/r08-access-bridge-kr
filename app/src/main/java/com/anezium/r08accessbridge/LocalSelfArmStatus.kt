@@ -73,45 +73,45 @@ object LocalSelfArmStatus {
         errorMessage: String,
     ): String =
         when (setupState) {
-            "requested" -> "Self-arm: starting"
-            "api_30_required" -> "Self-arm needs Android 11+"
-            "accessibility_service_needed" -> "Enable accessibility first"
-            "starting_wireless_debugging_setup" -> "Self-arm: opening setup"
-            "enabling_wifi" -> "Self-arm: enabling Wi-Fi"
-            "wifi_on" -> "Self-arm: Wi-Fi on"
-            "waiting_for_settings" -> "Self-arm: waiting for Settings"
-            "developer_options_disabled" -> "Self-arm: enabling developer options"
-            "opening_developer_options" -> "Self-arm: opening developer options"
-            "enabling_developer_options" -> "Self-arm: tapping build number"
-            "searching_build_number" -> "Self-arm: finding build number"
-            "developer_options_manual_step_needed" -> "Self-arm needs developer options"
-            "opening_wireless_debugging" -> "Self-arm: opening Wireless Debugging"
-            "searching_wireless_debugging" -> "Self-arm: finding Wireless Debugging"
-            "turning_wireless_debugging_on" -> "Self-arm: turning Wireless Debugging on"
-            "confirming_wireless_debugging" -> "Self-arm: confirming Wireless Debugging"
-            "wireless_debugging_open" -> portLabel("Self-arm: Wireless Debugging open", adbConnectPort)
-            "wireless_debugging_on" -> portLabel("Self-arm: Wireless Debugging on", adbConnectPort)
-            "opening_pairing_code" -> "Self-arm: opening pairing code"
-            "waiting_for_pairing_code" -> "Self-arm: waiting for pairing code"
-            "searching_pairing_code" -> "Self-arm: finding pairing code"
-            "pairing_ready" -> portLabel("Self-arm: pairing code ready", adbPairPort)
-            "self_pairing_started" -> "Self-arm: pairing local ADB"
-            "self_pairing_failed" -> "Self-arm failed: " + errorMessage.ifBlank { "local ADB pairing failed" }
-            "wireless_bootstrap_complete" -> "Self-arm complete"
+            "requested" -> "혼자 연결: 시작"
+            "api_30_required" -> "혼자 연결: 안드로이드 11 이상 필요"
+            "accessibility_service_needed" -> "먼저 접근성을 켜세요"
+            "starting_wireless_debugging_setup" -> "혼자 연결: 설정 여는 중"
+            "enabling_wifi" -> "혼자 연결: Wi-Fi 켜는 중"
+            "wifi_on" -> "혼자 연결: Wi-Fi 켜짐"
+            "waiting_for_settings" -> "혼자 연결: 설정 화면 기다리는 중"
+            "developer_options_disabled" -> "혼자 연결: 개발자 옵션 켜는 중"
+            "opening_developer_options" -> "혼자 연결: 개발자 옵션 여는 중"
+            "enabling_developer_options" -> "혼자 연결: 빌드 번호 누르는 중"
+            "searching_build_number" -> "혼자 연결: 빌드 번호 찾는 중"
+            "developer_options_manual_step_needed" -> "혼자 연결: 개발자 옵션이 필요합니다"
+            "opening_wireless_debugging" -> "혼자 연결: 무선 디버깅 여는 중"
+            "searching_wireless_debugging" -> "혼자 연결: 무선 디버깅 찾는 중"
+            "turning_wireless_debugging_on" -> "혼자 연결: 무선 디버깅 켜는 중"
+            "confirming_wireless_debugging" -> "혼자 연결: 무선 디버깅 확인 중"
+            "wireless_debugging_open" -> portLabel("혼자 연결: 무선 디버깅 열림", adbConnectPort)
+            "wireless_debugging_on" -> portLabel("혼자 연결: 무선 디버깅 켜짐", adbConnectPort)
+            "opening_pairing_code" -> "혼자 연결: 페어링 코드 여는 중"
+            "waiting_for_pairing_code" -> "혼자 연결: 페어링 코드 기다리는 중"
+            "searching_pairing_code" -> "혼자 연결: 페어링 코드 찾는 중"
+            "pairing_ready" -> portLabel("혼자 연결: 페어링 코드 준비됨", adbPairPort)
+            "self_pairing_started" -> "혼자 연결: 로컬 ADB 페어링 중"
+            "self_pairing_failed" -> "혼자 연결 실패: " + errorMessage.ifBlank { "로컬 ADB 페어링 실패" }
+            "wireless_bootstrap_complete" -> "혼자 연결 완료"
             // Maintenance self-arm (boot / app launch / accessibility reconnect) outcomes.
-            "auto_rearm_complete" -> "Self-arm complete (auto re-arm)"
-            "nexus_rearm_pending" -> "Waiting for Nexus: update / self-arm Nexus if needed"
-            "wifi_rearm_pending" -> "Waiting for Wi-Fi to restart the helpers"
-            "usb_debugging_off" -> "Enable USB debugging in Hi Rokid settings"
-            "adb_key_missing" -> "Self-arm needed: tap Self-arm (no phone)"
-            "adb_loopback_unreachable" -> "Self-arm needed: ADB loopback unreachable"
-            "wireless_adb_unreachable" -> "Self-arm needed: Wireless ADB failed; tap Self-arm (no phone)"
-            "bootstrap_rearm_failed" -> "Self-arm needed: helpers stopped, tap Self-arm again"
-            "pairing_code_expired" -> "Self-arm failed: pairing code expired"
-            "wifi_enable_timeout" -> "Self-arm failed: Wi-Fi did not turn on"
-            "wireless_setup_timeout" -> "Self-arm failed: setup timed out"
-            "wireless_debugging_manual_step_needed" -> "Self-arm needs a Settings tap"
-            else -> "Self-arm: " + setupState.replace('_', ' ')
+            "auto_rearm_complete" -> "혼자 연결 완료 (자동 재연결)"
+            "nexus_rearm_pending" -> "Nexus 대기: 필요하면 Nexus를 업데이트하거나 혼자 연결하세요"
+            "wifi_rearm_pending" -> "Wi-Fi 대기: 연결되면 도우미를 다시 시작합니다"
+            "usb_debugging_off" -> "Hi Rokid 설정에서 USB 디버깅을 켜세요"
+            "adb_key_missing" -> "혼자 연결 필요: 혼자 연결 (폰 없이)를 누르세요"
+            "adb_loopback_unreachable" -> "혼자 연결 필요: ADB 루프백에 닿지 않습니다"
+            "wireless_adb_unreachable" -> "혼자 연결 필요: 무선 ADB 실패, 혼자 연결 (폰 없이)를 누르세요"
+            "bootstrap_rearm_failed" -> "혼자 연결 필요: 도우미가 멈췄습니다, 다시 눌러 주세요"
+            "pairing_code_expired" -> "혼자 연결 실패: 페어링 코드가 만료됐습니다"
+            "wifi_enable_timeout" -> "혼자 연결 실패: Wi-Fi가 켜지지 않았습니다"
+            "wireless_setup_timeout" -> "혼자 연결 실패: 설정 시간이 초과됐습니다"
+            "wireless_debugging_manual_step_needed" -> "혼자 연결: 설정에서 한 번 눌러야 합니다"
+            else -> "혼자 연결: " + setupState.replace('_', ' ')
         }
 
     private fun portLabel(prefix: String, port: Int): String =

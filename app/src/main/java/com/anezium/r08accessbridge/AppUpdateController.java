@@ -31,7 +31,7 @@ final class AppUpdateController {
     private Phase phase = Phase.IDLE;
     private AppUpdateRelease release;
     private File apk;
-    private String message = "Check for a new version";
+    private String message = "새 버전 확인";
     private int progress;
     private InstallAttempt installing;
 
@@ -67,17 +67,17 @@ final class AppUpdateController {
 
     String installedVersion() {
         try { return context.getPackageManager().getPackageInfo(context.getPackageName(), 0).versionName; }
-        catch (Exception ignored) { return "Unknown"; }
+        catch (Exception ignored) { return "알 수 없음"; }
     }
 
     String summary() {
         switch (phase) {
-            case CHECKING: return "Checking for updates...";
-            case CURRENT: return "You have the latest version";
-            case AVAILABLE: return "Version " + release.version + " is available";
-            case DOWNLOADING: return "Downloading update: " + progress + "%";
-            case READY: return "Version " + release.version + " is ready to install";
-            case INSTALLING: return "Confirm the update in the installer";
+            case CHECKING: return "업데이트 확인 중…";
+            case CURRENT: return "최신 버전입니다";
+            case AVAILABLE: return "버전 " + release.version + " 사용 가능";
+            case DOWNLOADING: return "업데이트 받는 중: " + progress + "%";
+            case READY: return "버전 " + release.version + " 설치 준비됨";
+            case INSTALLING: return "설치 화면에서 업데이트를 확인하세요";
             default: return message;
         }
     }
@@ -102,7 +102,7 @@ final class AppUpdateController {
                     changed();
                 });
             } catch (Exception ignored) {
-                main.post(() -> fail("Could not check updates. Connect to Wi-Fi and try again."));
+                main.post(() -> fail("업데이트를 확인하지 못했습니다. Wi-Fi에 연결해 다시 시도하세요."));
             }
         });
     }
@@ -121,7 +121,7 @@ final class AppUpdateController {
                 }));
                 main.post(() -> { apk = downloaded; phase = Phase.READY; changed(); });
             } catch (Exception ignored) {
-                main.post(() -> fail("The update could not be downloaded or verified. Try again."));
+                main.post(() -> fail("업데이트를 받거나 확인하지 못했습니다. 다시 시도하세요."));
             }
         });
     }
@@ -175,7 +175,7 @@ final class AppUpdateController {
                     if (installing != attempt) return;
                     installing = null;
                     preferences.edit().remove("session").apply();
-                    fail("Could not start installation. Try again.");
+                    fail("설치를 시작하지 못했습니다. 다시 시도하세요.");
                 });
             } finally {
                 if (created >= 0 && !committed) {
@@ -197,7 +197,7 @@ final class AppUpdateController {
         } else {
             phase = apk != null ? Phase.READY : Phase.ERROR;
             message = status == PackageInstaller.STATUS_FAILURE_ABORTED
-                    ? "Installation cancelled" : "The update was not installed. Try again.";
+                    ? "설치를 취소했습니다" : "업데이트가 설치되지 않았습니다. 다시 시도하세요.";
         }
         changed();
     }
@@ -214,7 +214,7 @@ final class AppUpdateController {
         if (id < 0) {
             if (phase == Phase.INSTALLING) {
                 phase = apk != null ? Phase.READY : Phase.ERROR;
-                message = "Installation cancelled";
+                message = "설치를 취소했습니다";
                 changed();
             }
             return;

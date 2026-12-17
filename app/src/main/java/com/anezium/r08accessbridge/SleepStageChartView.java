@@ -60,7 +60,7 @@ final class SleepStageChartView extends View {
             drawIntervalGrid(canvas, left, right, top, bottom);
             drawIntervals(canvas, session.sleepIntervals(), left, right, top, bottom);
         } else {
-            canvas.drawText("No stage timeline", left + dp(12),
+            canvas.drawText("단계 기록 없음", left + dp(12),
                     (top + bottom) / 2f, empty);
         }
     }
@@ -95,7 +95,7 @@ final class SleepStageChartView extends View {
 
     private void drawIntervalGrid(Canvas canvas, float left, float right,
                                   float top, float bottom) {
-        String[] labels = {"Awake", "Sleep"};
+        String[] labels = {"깸", "잠"};
         for (int index = 0; index < labels.length; index++) {
             float y = stageY(index, top, bottom, labels.length);
             canvas.drawLine(left, y, right, y, grid);
@@ -161,11 +161,11 @@ final class SleepStageChartView extends View {
 
     private static String shortStageLabel(SleepSession.Stage stage) {
         return switch (stage) {
-            case AWAKE -> "Awake";
-            case REM -> "REM";
-            case LIGHT -> "Light";
-            case DEEP -> "Deep";
-            case UNKNOWN -> "Other";
+            case AWAKE -> "깸";
+            case REM -> "렘";
+            case LIGHT -> "얕음";
+            case DEEP -> "깊음";
+            case UNKNOWN -> "기타";
         };
     }
 

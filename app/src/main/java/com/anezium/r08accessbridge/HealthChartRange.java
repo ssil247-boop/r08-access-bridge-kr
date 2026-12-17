@@ -7,10 +7,10 @@ import java.util.TimeZone;
 
 /** Rolling time ranges supported by the health history chart. */
 enum HealthChartRange {
-    LAST_12_HOURS(12L * 60L * 60L * 1000L, "Last 12h", "No data in the last 12 hours", "HH:mm"),
-    LAST_24_HOURS(24L * 60L * 60L * 1000L, "Last 24h", "No data in the last 24 hours", "HH:mm"),
-    LAST_7_DAYS(7L * 24L * 60L * 60L * 1000L, "Last 7d", "No data in the last 7 days", "EEE"),
-    LAST_MONTH(30L * 24L * 60L * 60L * 1000L, "Last month", "No data in the last month", "MMM d");
+    LAST_12_HOURS(12L * 60L * 60L * 1000L, "최근 12시간", "최근 12시간 데이터 없음", "HH:mm"),
+    LAST_24_HOURS(24L * 60L * 60L * 1000L, "최근 24시간", "최근 24시간 데이터 없음", "HH:mm"),
+    LAST_7_DAYS(7L * 24L * 60L * 60L * 1000L, "최근 7일", "최근 7일 데이터 없음", "EEE"),
+    LAST_MONTH(30L * 24L * 60L * 60L * 1000L, "최근 한 달", "최근 한 달 데이터 없음", "MMM d");
 
     private final long durationMs;
     private final String title;

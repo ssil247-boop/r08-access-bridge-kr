@@ -7,16 +7,16 @@ import android.content.pm.PackageManager;
 import com.anezium.r08bridgeprotocol.BridgeProtocol;
 
 enum RingTapAction {
-    NONE("none", "No action", "Ignore this tap count", "No action"),
-    LAUNCH_APP("launch_app", "Launch app", "Open a chosen installed app", "Launch app"),
-    AI_ASSIST("ai_assist", "Rokid AI", "Open the AI assistant scene", "Rokid AI"),
-    NEXUS_LAUNCHER("nexus_launcher", "Nexus launcher", "Toggle the Rokid Nexus HUD launcher", "Nexus launcher"),
-    HI_ROKID_SHORTCUT(BridgeProtocol.ACTION_HI_ROKID_SHORTCUT, "Hi Rokid Shortcut", "Trigger the real two-finger AI shortcut via the phone bridge", "Hi shortcut"),
-    TAKE_PHOTO("take_photo", "Take photo", "Capture a normal camera photo", "Take photo"),
-    VIDEO_RECORD_TOGGLE("toggle_video", "Video toggle", "Start video, then stop on next trigger", "Video"),
-    AUDIO_RECORD_TOGGLE("toggle_audio", "Audio toggle", "Start audio recording, then stop on next trigger", "Audio"),
-    AR_SCREENSHOT("ar_screenshot", "AR screenshot", "Capture the AR/HUD view", "AR screenshot"),
-    AR_RECORD_TOGGLE("toggle_ar_record", "AR video toggle", "Start AR video, then stop on next trigger", "AR video");
+    NONE("none", "동작 없음", "이 탭 횟수는 무시합니다", "동작 없음"),
+    LAUNCH_APP("launch_app", "앱 실행", "설치된 앱을 골라 엽니다", "앱 실행"),
+    AI_ASSIST("ai_assist", "Rokid AI", "AI 어시스턴트 화면을 엽니다", "Rokid AI"),
+    NEXUS_LAUNCHER("nexus_launcher", "Nexus 런처", "Rokid Nexus HUD 런처를 켜고 끕니다", "Nexus 런처"),
+    HI_ROKID_SHORTCUT(BridgeProtocol.ACTION_HI_ROKID_SHORTCUT, "Hi Rokid 단축키", "폰 브리지로 실제 두 손가락 AI 단축키를 실행합니다", "Hi 단축키"),
+    TAKE_PHOTO("take_photo", "사진 찍기", "일반 카메라로 사진을 찍습니다", "사진 찍기"),
+    VIDEO_RECORD_TOGGLE("toggle_video", "동영상 녹화", "동영상을 켜고 다음 트리거에 멈춥니다", "동영상"),
+    AUDIO_RECORD_TOGGLE("toggle_audio", "녹음", "녹음을 켜고 다음 트리거에 멈춥니다", "녹음"),
+    AR_SCREENSHOT("ar_screenshot", "AR 캡처", "AR/HUD 화면을 캡처합니다", "AR 캡처"),
+    AR_RECORD_TOGGLE("toggle_ar_record", "AR 동영상", "AR 동영상을 켜고 다음 트리거에 멈춥니다", "AR 동영상");
 
     private static final String NEXUS_PACKAGE = "com.anezium.rokidbus.glasses";
     private static final String NEXUS_LAUNCHER_ACTION = "com.anezium.rokidbus.glasses.action.OPEN_LAUNCHER";
@@ -52,29 +52,29 @@ enum RingTapAction {
     String feedback(Context context) {
         switch (this) {
             case HI_ROKID_SHORTCUT:
-                return PrivilegedShortcutBridge.isArmed(context) ? feedback : "Arm phone bridge";
+                return PrivilegedShortcutBridge.isArmed(context) ? feedback : "폰 브리지 준비";
             case AI_ASSIST:
                 if (RokidSystemActions.sceneCommandsAvailable() || RingControlAccessibilityService.nativeRecordingReady()
                         || PrivilegedShortcutBridge.supportsAiKey(context)) {
                     return feedback;
                 }
-                return PrivilegedShortcutBridge.isArmed(context) ? "Re-arm phone bridge" : "Arm phone bridge";
+                return PrivilegedShortcutBridge.isArmed(context) ? "폰 브리지 다시 준비" : "폰 브리지 준비";
             case TAKE_PHOTO:
                 return RokidSystemActions.sceneCommandsAvailable()
                         || RingControlAccessibilityService.nativeRecordingReady()
-                        || PrivilegedShortcutBridge.supportsFunctionKeys(context) ? feedback : "Re-arm phone bridge";
+                        || PrivilegedShortcutBridge.supportsFunctionKeys(context) ? feedback : "폰 브리지 다시 준비";
             case VIDEO_RECORD_TOGGLE:
                 if (!RokidSystemActions.sceneCommandsAvailable()) {
                     return feedback;
                 }
-                return RingActionMappings.isVideoRecordingRequested(context) ? "Stop video request" : "Start video request";
+                return RingActionMappings.isVideoRecordingRequested(context) ? "동영상 중지 요청" : "동영상 시작 요청";
             case AR_SCREENSHOT:
-                return RokidSystemActions.sceneCommandsAvailable() ? feedback : "AR capture blocked by firmware";
+                return RokidSystemActions.sceneCommandsAvailable() ? feedback : "펌웨어가 AR 캡처를 막음";
             case AR_RECORD_TOGGLE:
                 if (!RokidSystemActions.sceneCommandsAvailable()) {
-                    return "AR capture blocked by firmware";
+                    return "펌웨어가 AR 캡처를 막음";
                 }
-                return RingActionMappings.isArRecordingRequested(context) ? "Stop AR video request" : "Start AR video request";
+                return RingActionMappings.isArRecordingRequested(context) ? "AR 동영상 중지 요청" : "AR 동영상 시작 요청";
             default:
                 return feedback;
         }

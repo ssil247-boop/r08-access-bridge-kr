@@ -172,16 +172,16 @@ public class RingHealthBackend {
     private ControlProtocol.Spo2Settings spo2Settings;
     private ControlProtocol.TemperatureSettings temperatureSettings;
     private boolean autoSettingsUpdating;
-    private String autoSettingsStatus = "Waiting for ring";
+    private String autoSettingsStatus = "링 응답을 기다리는 중";
     private ControlRequest activeControl;
     private HealthMetric activeMeasurement;
     private int measurementLastRaw;
     private int measurementFinalizeAttempts;
-    private String measurementStatus = "Idle";
+    private String measurementStatus = "대기";
     private long measurementStartedAtEpochMs;
     private long measurementDeadlineAtEpochMs;
     private boolean syncing;
-    private String syncStatus = "Idle";
+    private String syncStatus = "대기";
     private SyncTrigger activeSyncTrigger;
     private final PendingManualSyncQueue manualSyncQueue = new PendingManualSyncQueue();
     private boolean periodicSyncEnabled;
@@ -406,9 +406,9 @@ public class RingHealthBackend {
             lastHistorySyncAt.put(metric,
                     preferences.getLong(metricSyncPreferenceKey(metric), 0L));
         }
-        periodicSyncStatus = !periodicSyncEnabled ? "Disabled"
-                : periodicSyncQueue.isPending() ? "Queued: restored after restart"
-                : "Waiting for scheduled sync";
+        periodicSyncStatus = !periodicSyncEnabled ? "꺼짐"
+                : periodicSyncQueue.isPending() ? "대기: 다시 시작하면 복원"
+                : "예약된 동기화를 기다리는 중";
         gattQueue = new SerializedQueue<>(this::startGattOperation);
         refreshStorage();
         scheduleLocalMidnightReset();
@@ -528,10 +528,10 @@ public class RingHealthBackend {
                 List<HealthSampleEntity> all = dao.allSamples();
                 File file = HealthBackupCodec.write(directory, all, System.currentTimeMillis());
                 result = HealthBackupResult.success(
-                        "Exported " + all.size() + " samples", file.getName(), all.size());
+                        all.size() + "개 측정값 내보냄", file.getName(), all.size());
             } catch (Exception failure) {
                 Log.e(TAG, "Health export failed", failure);
-                result = HealthBackupResult.error("Export failed: " + safeMessage(failure));
+                result = HealthBackupResult.error("내보내기 실패: " + safeMessage(failure));
             }
             HealthBackupResult completed = result;
             main.post(() -> callback.accept(completed));
@@ -544,20 +544,20 @@ public class RingHealthBackend {
             try {
                 File file = HealthBackupCodec.newest(directory);
                 if (file == null) {
-                    result = HealthBackupResult.error("No timestamped backup found");
+                    result = HealthBackupResult.error("시각이 붙은 백업을 찾지 못했습니다");
                 } else {
                     List<HealthSampleEntity> imported = HealthBackupCodec.read(file);
                     long[] insertedIds = dao.insertSamples(imported);
                     int inserted = 0;
                     for (long id : insertedIds) if (id != -1L) inserted++;
                     result = HealthBackupResult.success(
-                            "Imported " + inserted + " new of " + imported.size() + " samples",
+                            imported.size() + "개 중 " + inserted + "개 새로 가져옴",
                             file.getName(), inserted);
                     refreshStorage();
                 }
             } catch (Exception failure) {
                 Log.e(TAG, "Health import failed", failure);
-                result = HealthBackupResult.error("Import failed: " + safeMessage(failure));
+                result = HealthBackupResult.error("가져오기 실패: " + safeMessage(failure));
             }
             HealthBackupResult completed = result;
             main.post(() -> callback.accept(completed));
@@ -917,7 +917,7 @@ public class RingHealthBackend {
         spo2Settings = null;
         temperatureSettings = null;
         autoSettingsUpdating = false;
-        autoSettingsStatus = "Reading from ring";
+        autoSettingsStatus = "링에서 읽는 중";
         enqueueControl(ControlRequest.response("set time", 0x01,
                 ControlProtocol.setTime(ZonedDateTime.now()), frame -> {
                     Capabilities timeSupport = ControlProtocol.parseTimeSupport(frame);
@@ -958,7 +958,7 @@ public class RingHealthBackend {
                     temperatureSettings = ControlProtocol.parseTemperatureSettings(frame);
                     diagnostic("auto settings TEMPERATURE enabled=" + temperatureSettings.enabled()
                             + " interval=" + temperatureSettings.intervalMinutes());
-                    autoSettingsStatus = "Loaded from ring";
+                    autoSettingsStatus = "링에서 읽음";
                     publishSnapshot();
                     return true;
                 }, null, true));
@@ -1076,14 +1076,14 @@ public class RingHealthBackend {
 
     private void updateAutoMeasurement(HealthMetric metric, boolean enabled, int heartInterval) {
         if (!metric.hasAutoSettings()) {
-            autoSettingsStatus = metric.title + ": no QRing auto setting";
+            autoSettingsStatus = metric.title + ": QRing 자동 설정 없음";
             publishSnapshot();
             return;
         }
         if (connectionState != ConnectionState.READY || !gattConnected || !notificationsReady
                 || syncing || activeMeasurement != null || activeControl != null
                 || !controlRequests.isEmpty() || autoSettingsUpdating) {
-            autoSettingsStatus = "Unavailable while busy or disconnected";
+            autoSettingsStatus = "사용 중이거나 연결이 끊겨 쓸 수 없음";
             publishSnapshot();
             return;
         }
@@ -1094,7 +1094,7 @@ public class RingHealthBackend {
                 if (heartRateSettings == null
                         || !contains(ControlProtocol.supportedHeartRateIntervals(
                                 heartRateSettings.startInterval()), heartInterval)) {
-                    autoSettingsStatus = "Invalid or unavailable QRing heart interval";
+                    autoSettingsStatus = "QRing 심박 주기가 잘못됐거나 없음";
                     publishSnapshot();
                     return;
                 }
@@ -1104,7 +1104,7 @@ public class RingHealthBackend {
             }
             case SPO2 -> {
                 if (spo2Settings == null) {
-                    autoSettingsStatus = "SpO2 settings not loaded";
+                    autoSettingsStatus = "SpO2 설정을 읽지 못함";
                     publishSnapshot();
                     return;
                 }
@@ -1113,7 +1113,7 @@ public class RingHealthBackend {
             }
             case TEMPERATURE -> {
                 if (temperatureSettings == null) {
-                    autoSettingsStatus = "Temperature settings not loaded";
+                    autoSettingsStatus = "체온 설정을 읽지 못함";
                     publishSnapshot();
                     return;
                 }
@@ -1121,14 +1121,14 @@ public class RingHealthBackend {
                 writeFrame = ControlProtocol.writeTemperatureSettings(temperatureSettings, enabled);
             }
             case STRESS, HRV -> {
-                autoSettingsStatus = metric.title + ": no QRing auto setting";
+                autoSettingsStatus = metric.title + ": QRing 자동 설정 없음";
                 publishSnapshot();
                 return;
             }
         }
         if (writeFrame == null || opcode < 0) return;
         autoSettingsUpdating = true;
-        autoSettingsStatus = "Writing " + metric.title;
+        autoSettingsStatus = metric.title + " 쓰는 중";
         publishSnapshot();
         enqueueControl(ControlRequest.response("write auto " + metric.name(), opcode, writeFrame,
                 frame -> true,
@@ -1150,7 +1150,7 @@ public class RingHealthBackend {
             case STRESS, HRV -> throw new IllegalArgumentException("Metric has no auto setting");
             case TEMPERATURE -> ControlProtocol.readTemperatureSettings();
         };
-        autoSettingsStatus = "Verifying " + metric.title;
+        autoSettingsStatus = metric.title + " 확인 중";
         publishSnapshot();
         enqueueControl(ControlRequest.response("verify auto " + metric.name(), opcode, readFrame,
                 frame -> {
@@ -1168,8 +1168,8 @@ public class RingHealthBackend {
                                 && temperatureSettings.enabled() == expectedEnabled;
                     };
                     autoSettingsUpdating = false;
-                    autoSettingsStatus = matches ? metric.title + ": saved and verified"
-                            : metric.title + ": read-back mismatch";
+                    autoSettingsStatus = matches ? metric.title + ": 저장하고 확인함"
+                            : metric.title + ": 다시 읽은 값이 다름";
                     diagnostic("auto settings verify " + metric + " result=" + matches);
                     publishSnapshot();
                 }, () -> failAutoSettings("verification timeout " + metric.name()),
@@ -1187,7 +1187,7 @@ public class RingHealthBackend {
 
     private void failAutoSettings(String reason) {
         autoSettingsUpdating = false;
-        autoSettingsStatus = "Failed: " + reason;
+        autoSettingsStatus = "실패: " + reason;
         diagnostic("auto settings " + reason);
         publishSnapshot();
     }
@@ -1199,24 +1199,24 @@ public class RingHealthBackend {
 
     private void startMeasurement(HealthMetric metric) {
         if (connectionState != ConnectionState.READY || !gattConnected || !notificationsReady) {
-            measurementStatus = "Disconnected";
+            measurementStatus = "연결 끊김";
             publishSnapshot();
             return;
         }
         if (syncing || activeMeasurement != null || activeControl != null || !controlRequests.isEmpty()) {
-            measurementStatus = "Busy";
+            measurementStatus = "사용 중";
             publishSnapshot();
             return;
         }
         if (!capabilities.supportsManual(metric)) {
-            measurementStatus = "Unsupported";
+            measurementStatus = "지원 안 됨";
             publishSnapshot();
             return;
         }
         activeMeasurement = metric;
         measurementLastRaw = 0;
         measurementFinalizeAttempts = 0;
-        measurementStatus = "Measuring";
+        measurementStatus = "측정 중";
         long timeoutMs = metric.manualMeasurementTimeoutMs();
         measurementStartedAtEpochMs = System.currentTimeMillis();
         measurementDeadlineAtEpochMs = measurementStartedAtEpochMs + timeoutMs;
@@ -1241,7 +1241,7 @@ public class RingHealthBackend {
         }
         measurementLastRaw = reading.rawValue();
         if (!reading.valid()) {
-            measurementStatus = expected == HealthMetric.TEMPERATURE ? "Warming up" : "Measuring";
+            measurementStatus = expected == HealthMetric.TEMPERATURE ? "온도 올리는 중" : "측정 중";
             publishSnapshot();
             return false;
         }
@@ -1259,7 +1259,7 @@ public class RingHealthBackend {
         worker.removeCallbacks(measurementTimeout);
         worker.removeCallbacks(controlTimeout);
         if (activeControl != null && activeControl.expectedOpcode == 0x69) activeControl = null;
-        measurementStatus = "Finalizing";
+        measurementStatus = "마무리 중";
         publishSnapshot();
         requestFinalMeasurement(metric);
     }
@@ -1346,7 +1346,7 @@ public class RingHealthBackend {
 
     private void requestManualSync() {
         if (syncing && activeSyncTrigger == SyncTrigger.MANUAL) {
-            syncStatus = "Manual: already running";
+            syncStatus = "수동: 이미 실행 중";
             publishSnapshot();
             return;
         }
@@ -1362,11 +1362,11 @@ public class RingHealthBackend {
 
     private String manualSyncQueuedStatus() {
         if (connectionState != ConnectionState.READY || !gattConnected || !notificationsReady) {
-            return "Manual: queued until ring reconnects";
+            return "수동: 대기 · 링이 다시 연결되면 시작";
         }
-        if (activeMeasurement != null) return "Manual: queued after measurement";
-        if (syncing) return "Manual: queued after current sync";
-        return "Manual: queued until ring is idle";
+        if (activeMeasurement != null) return "수동: 대기 · 측정이 끝나면 시작";
+        if (syncing) return "수동: 대기 · 지금 동기화가 끝나면 시작";
+        return "수동: 대기 · 링이 쉬면 시작";
     }
 
     private void tryStartPendingManualSync() {
@@ -1385,7 +1385,7 @@ public class RingHealthBackend {
             if (trigger == SyncTrigger.PERIODIC) {
                 queuePeriodicSync("waiting for active ring operation");
             } else {
-                syncStatus = "Manual: unavailable while busy or disconnected";
+                syncStatus = "수동: 사용할 수 없음 · 사용 중이거나 연결 끊김";
             }
             publishSnapshot();
             return;
@@ -1407,12 +1407,12 @@ public class RingHealthBackend {
             if (trigger == SyncTrigger.PERIODIC) {
                 clearPendingPeriodicSync();
                 boolean anyEnabled = hasEnabledPeriodicMetric();
-                periodicSyncStatus = anyEnabled ? "Up to date" : "No enabled auto metrics";
-                syncStatus = "Auto: " + periodicSyncStatus;
+                periodicSyncStatus = anyEnabled ? "최신 상태" : "켜진 자동 측정 항목 없음";
+                syncStatus = "자동: " + periodicSyncStatus;
                 diagnostic("periodic sync skipped: " + periodicSyncStatus);
                 scheduleNextPeriodicSyncFromMetrics(now);
             } else {
-                syncStatus = "Manual: unsupported";
+                syncStatus = "수동: 지원 안 됨";
             }
             publishSnapshot();
             return;
@@ -1429,7 +1429,7 @@ public class RingHealthBackend {
         stepFailed = false;
         stepSyncActive = false;
         stepPersisting = false;
-        syncStatus = trigger == SyncTrigger.PERIODIC ? "Auto: starting" : "Manual: starting";
+        syncStatus = trigger == SyncTrigger.PERIODIC ? "자동: 시작 중" : "수동: 시작 중";
         syncRun = new SyncRunEntity();
         syncRun.startedAtEpochMs = System.currentTimeMillis();
         syncRun.requestedMetrics = joinSyncTargets(syncMetrics, stepSyncQueued, sleepSyncQueued);
@@ -1514,7 +1514,7 @@ public class RingHealthBackend {
         HistoryKind requestedKind = historyKind;
         int requestedPage = historyPage;
         syncStatus = historyMetric.title + (historyKind == HistoryKind.INTERVAL
-                ? ": page " + historyPage : ": QRing legacy");
+                ? " " + historyPage + "쪽" : " QRing 예전 방식");
         publishSnapshot();
         if (historyKind == HistoryKind.LEGACY_HEART) {
             LocalDate today = LocalDate.now(ZoneId.systemDefault());
@@ -1705,7 +1705,7 @@ public class RingHealthBackend {
         stepPersisting = false;
         stepHistoryDayOffset = 0;
         stepDetailAssembler = null;
-        syncStatus = "Steps: today";
+        syncStatus = "걸음: 오늘";
         publishSnapshot();
         enqueueControl(ControlRequest.response("steps today", StepProtocol.OPCODE_TODAY,
                 StepProtocol.todayRequest(), frame -> {
@@ -1746,7 +1746,7 @@ public class RingHealthBackend {
         }
         int requestedDay = stepHistoryDayOffset;
         stepDetailAssembler = new StepProtocol.DetailAssembler();
-        syncStatus = "Steps: day " + requestedDay + "/" + StepProtocol.QRING_HISTORY_DAYS;
+        syncStatus = "걸음: " + requestedDay + "일 전/" + StepProtocol.QRING_HISTORY_DAYS;
         publishSnapshot();
         enqueueControl(ControlRequest.response("steps history day " + requestedDay,
                 StepProtocol.OPCODE_DETAIL, StepProtocol.detailRequest(requestedDay),
@@ -1839,8 +1839,8 @@ public class RingHealthBackend {
         sleepNightReceived = false;
         sleepNapReceived = false;
         sleepPendingSessions.clear();
-        syncStatus = "Sleep: " + (activeSyncTrigger == SyncTrigger.MANUAL
-                ? "all retained" : "today");
+        syncStatus = "수면: " + (activeSyncTrigger == SyncTrigger.MANUAL
+                ? "전체 기록" : "오늘");
         publishSnapshot();
         byte[] request = SleepProtocol.request(activeSyncTrigger == SyncTrigger.MANUAL);
         diagnostic("history tx SLEEP new-protocol " + ControlProtocol.hex(request));
@@ -1923,9 +1923,9 @@ public class RingHealthBackend {
         SyncTrigger completedTrigger = activeSyncTrigger;
         syncing = false;
         boolean hadFailures = !syncFailed.isEmpty() || stepFailed || sleepFailed;
-        String result = hadFailures ? "Partial: failed "
-                + joinSyncTargets(syncFailed, stepFailed, sleepFailed) : "Success";
-        syncStatus = (completedTrigger == SyncTrigger.PERIODIC ? "Auto: " : "Manual: ") + result;
+        String result = hadFailures ? "일부 실패: "
+                + joinSyncTargets(syncFailed, stepFailed, sleepFailed) : "완료";
+        syncStatus = (completedTrigger == SyncTrigger.PERIODIC ? "자동: " : "수동: ") + result;
         long completedAt = System.currentTimeMillis();
         if (completedTrigger == SyncTrigger.PERIODIC) {
             lastPeriodicSyncAt = completedAt;
@@ -1969,7 +1969,7 @@ public class RingHealthBackend {
 
     private void configurePeriodicSync(boolean enabled, int intervalMinutes) {
         if (!PeriodicSyncPolicy.isSupportedInterval(intervalMinutes)) {
-            periodicSyncStatus = "Unsupported interval";
+            periodicSyncStatus = "지원하지 않는 주기";
             publishSnapshot();
             return;
         }
@@ -1981,11 +1981,11 @@ public class RingHealthBackend {
                 .apply();
         worker.removeCallbacks(periodicSyncDue);
         if (enabled) {
-            periodicSyncStatus = "Scheduled";
+            periodicSyncStatus = "예약됨";
             scheduleNextPeriodicSync(System.currentTimeMillis());
         } else {
             clearPendingPeriodicSync();
-            periodicSyncStatus = "Disabled";
+            periodicSyncStatus = "꺼짐";
             nextPeriodicSyncAt = 0L;
             preferences.edit().putLong(PREF_PERIODIC_SYNC_NEXT, 0L).apply();
             publishSnapshot();
@@ -2025,7 +2025,7 @@ public class RingHealthBackend {
 
     private void queuePeriodicSync(String reason) {
         periodicSyncQueue.enqueue();
-        periodicSyncStatus = "Queued: " + reason;
+        periodicSyncStatus = "대기: " + reason;
         preferences.edit().putBoolean(PREF_PERIODIC_SYNC_PENDING, true).apply();
         worker.removeCallbacks(periodicSyncDue);
         diagnostic("periodic sync queued: " + reason);
@@ -2055,8 +2055,8 @@ public class RingHealthBackend {
 
     private void schedulePeriodicRetry(String reason) {
         if (!periodicSyncEnabled) return;
-        periodicSyncStatus = "Retry: " + reason + " in "
-                + PeriodicSyncPolicy.RETRY_INTERVAL_MINUTES + " min";
+        periodicSyncStatus = "다시 시도: " + reason + " · "
+                + PeriodicSyncPolicy.RETRY_INTERVAL_MINUTES + "분 후";
         nextPeriodicSyncAt = PeriodicSyncPolicy.retryDeadlineAfter(System.currentTimeMillis());
         preferences.edit().putLong(PREF_PERIODIC_SYNC_NEXT, nextPeriodicSyncAt).apply();
         worker.removeCallbacks(periodicSyncDue);

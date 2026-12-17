@@ -14,9 +14,9 @@ final class SleepUiFormatter {
         int safeMinutes = Math.max(0, minutes);
         int hours = safeMinutes / 60;
         int remainder = safeMinutes % 60;
-        if (hours == 0) return remainder + "m";
-        if (remainder == 0) return hours + "h";
-        return hours + "h " + remainder + "m";
+        if (hours == 0) return remainder + "분";
+        if (remainder == 0) return hours + "시간";
+        return hours + "시간 " + remainder + "분";
     }
 
     static String sessionDetail(SleepSession session) {
@@ -25,23 +25,23 @@ final class SleepUiFormatter {
 
     static String listTitle(SleepSession session) {
         return kindLabel(session.kind()) + " · "
-                + new SimpleDateFormat("MMM d", Locale.US)
+                + new SimpleDateFormat("M월 d일", Locale.KOREA)
                         .format(new Date(session.startEpochMs()));
     }
 
     static String listSummary(SleepSession session) {
         if (session.kind() == SleepSession.Kind.NIGHT) {
-            return "Light " + duration(session.lightMinutes())
-                    + " · Deep " + duration(session.deepMinutes())
-                    + " · REM " + duration(session.remMinutes());
+            return "얕은잠 " + duration(session.lightMinutes())
+                    + " · 깊은잠 " + duration(session.deepMinutes())
+                    + " · 렘 " + duration(session.remMinutes());
         }
         int intervals = session.sleepIntervals().size();
         return range(session) + (intervals <= 1 ? ""
-                : " · " + intervals + " sleep intervals");
+                : " · 수면 구간 " + intervals + "개");
     }
 
     static String kindLabel(SleepSession.Kind kind) {
-        return kind == SleepSession.Kind.NIGHT ? "Night sleep" : "Daytime nap";
+        return kind == SleepSession.Kind.NIGHT ? "밤잠" : "낮잠";
     }
 
     static String range(SleepSession session) {
@@ -52,7 +52,7 @@ final class SleepUiFormatter {
         Date start = new Date(startEpochMs);
         Date end = new Date(endEpochMs);
         SimpleDateFormat day = new SimpleDateFormat("yyyyMMdd", Locale.US);
-        SimpleDateFormat dateTime = new SimpleDateFormat("MMM d, HH:mm", Locale.US);
+        SimpleDateFormat dateTime = new SimpleDateFormat("M월 d일 HH:mm", Locale.KOREA);
         SimpleDateFormat time = new SimpleDateFormat("HH:mm", Locale.US);
         String endText = day.format(start).equals(day.format(end))
                 ? time.format(end) : dateTime.format(end);
@@ -61,11 +61,11 @@ final class SleepUiFormatter {
 
     static String stageLabel(SleepSession.Stage stage) {
         return switch (stage) {
-            case LIGHT -> "Light sleep";
-            case DEEP -> "Deep sleep";
-            case REM -> "REM";
-            case AWAKE -> "Awake";
-            case UNKNOWN -> "Unknown stage";
+            case LIGHT -> "얕은잠";
+            case DEEP -> "깊은잠";
+            case REM -> "렘";
+            case AWAKE -> "깨어 있음";
+            case UNKNOWN -> "알 수 없는 단계";
         };
     }
 

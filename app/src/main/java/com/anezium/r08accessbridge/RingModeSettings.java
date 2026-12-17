@@ -77,9 +77,9 @@ final class RingModeSettings {
 
     static String modeLabel(Context context) {
         if (isTouchMode(context)) {
-            return "Touch";
+            return "터치";
         }
-        return isFastNavigationMode(context) ? "Fast" : "Stable";
+        return isFastNavigationMode(context) ? "빠름" : "안정";
     }
 
     private static SharedPreferences prefs(Context context) {

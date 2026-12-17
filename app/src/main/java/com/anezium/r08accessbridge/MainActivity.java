@@ -75,7 +75,7 @@ public final class MainActivity extends Activity implements RingHealthBackend.Li
     private boolean syncAttemptedThisVisit;
     private String syncSessionResult;
     private boolean healthBackupBusy;
-    private String healthBackupStatus = "Ready";
+    private String healthBackupStatus = "준비됨";
     private final Runnable healthProgressTick = new Runnable() {
         @Override public void run() {
             if (screen == Screen.HEALTH_METRIC && healthSnapshot != null
@@ -180,7 +180,7 @@ public final class MainActivity extends Activity implements RingHealthBackend.Li
         if (syncAttemptedThisVisit) {
             if (!snapshot.syncing && syncSessionResult == null
                     && isManualSyncTerminal(snapshot.syncStatus)) {
-                syncSessionResult = snapshot.syncStatus.contains("Success") ? "SUCCESS" : "ERROR";
+                syncSessionResult = snapshot.syncStatus.contains("완료") ? "성공" : "오류";
             }
         }
         if (screen == Screen.HEALTH || screen == Screen.HEALTH_METRIC
@@ -396,9 +396,9 @@ public final class MainActivity extends Activity implements RingHealthBackend.Li
                 action(R.string.action_modes, R.string.detail_modes, v -> showModes());
                 action(R.string.action_mapping, R.string.detail_mapping, v -> showMapping());
                 action(R.string.action_system, R.string.detail_system, v -> showSystem());
-                action("Health", "Measurements, sleep, history, auto measurement, and HUD",
+                action("건강", "측정, 수면, 기록, 자동 측정, HUD",
                         v -> showHealth());
-                action("Updates", updates.release() == null ? "Check for a new version" : "Version " + updates.release().version + " available",
+                action("업데이트", updates.release() == null ? "새 버전 확인" : "버전 " + updates.release().version + " 사용 가능",
                         v -> navigateTo(Screen.UPDATES));
                 break;
             case UPDATES:
@@ -478,7 +478,7 @@ public final class MainActivity extends Activity implements RingHealthBackend.Li
                         v -> enableStableMode());
                 for (int appType = 0; appType <= 7; appType++) {
                     int value = appType;
-                    action("AppType " + value, "Configure R08 and log keycodes",
+                    action("AppType " + value, "R08을 설정하고 키코드를 기록합니다",
                             v -> probeAppType(value));
                 }
                 break;
@@ -570,27 +570,27 @@ public final class MainActivity extends Activity implements RingHealthBackend.Li
             case SYSTEM:
                 return getString(R.string.title_system);
             case UPDATES:
-                return "Updates";
+                return "업데이트";
             case FORGET_CONFIRM:
                 return getString(R.string.title_forget_confirm);
             case PROBE:
                 return getString(R.string.title_probe_app_type);
             case HEALTH:
-                return "Health";
+                return "건강";
             case HEALTH_METRIC:
-                return selectedHealthMetric == null ? "Health" : healthMetricTitle(selectedHealthMetric);
+                return selectedHealthMetric == null ? "건강" : healthMetricTitle(selectedHealthMetric);
             case HEALTH_INTERVAL:
-                return "Measurement period";
+                return "측정 주기";
             case HEALTH_AUTOSYNC:
-                return "Autosync";
+                return "자동 동기화";
             case HEALTH_STEPS:
-                return "Steps";
+                return "걸음";
             case HEALTH_SLEEP:
-                return "Sleep";
+                return "수면";
             case HEALTH_SLEEP_DETAIL:
-                return "Sleep details";
+                return "수면 상세";
             case HEALTH_BACKUP:
-                return "Backup";
+                return "백업";
             case HOME:
             default:
                 return getString(R.string.app_name);
@@ -598,7 +598,7 @@ public final class MainActivity extends Activity implements RingHealthBackend.Li
     }
 
     private String statusForScreen() {
-        if (screen == Screen.UPDATES) return "R08 Access Bridge " + updates.installedVersion();
+        if (screen == Screen.UPDATES) return "R08 액세스 브리지 " + updates.installedVersion();
         if (screen == Screen.FORGET_CONFIRM) {
             return getString(R.string.status_forget_confirm);
         }
@@ -628,19 +628,19 @@ public final class MainActivity extends Activity implements RingHealthBackend.Li
             case HEALTH:
                 return healthConnectionStatus();
             case HEALTH_METRIC:
-                return healthChartRange.title() + " and measurement settings";
+                return healthChartRange.title() + " · 측정 설정";
             case HEALTH_INTERVAL:
-                return "Choose the ring auto-measurement period";
+                return "링 자동 측정 주기를 고릅니다";
             case HEALTH_AUTOSYNC:
-                return "Persistent, battery-aware Health history sync";
+                return "배터리를 살피며 건강 기록을 계속 동기화합니다";
             case HEALTH_STEPS:
-                return "Daily totals · select graph to switch 7/30 days";
+                return "일별 합계 · 그래프를 눌러 7일/30일 전환";
             case HEALTH_SLEEP:
-                return "Automatic night and daytime sleep history";
+                return "밤잠과 낮잠 기록을 자동으로 모읍니다";
             case HEALTH_SLEEP_DETAIL:
-                return "Detailed sleep stages and timing";
+                return "수면 단계와 시간을 자세히 봅니다";
             case HEALTH_BACKUP:
-                return "Persistent Health data export and import";
+                return "건강 데이터를 계속 내보내고 가져옵니다";
             case HOME:
             default:
                 return getString(R.string.status_home, service);
@@ -655,18 +655,18 @@ public final class MainActivity extends Activity implements RingHealthBackend.Li
         updateSummary.setPadding(0, dp(10), 0, dp(12));
         content.addView(updateSummary, fullWidth(LinearLayout.LayoutParams.WRAP_CONTENT));
         if (updates.phase() == AppUpdateController.Phase.READY) {
-            updateAction("install", "Install update", "Confirm installation on the glasses", v -> installAppUpdate());
+            updateAction("install", "업데이트 설치", "안경에서 설치를 확인합니다", v -> installAppUpdate());
         } else if (!updates.busy() && updates.release() != null) {
-            updateAction("download", "Download update", "Version " + updates.release().version,
+            updateAction("download", "업데이트 내려받기", "버전 " + updates.release().version,
                     v -> updates.download());
         }
         if (!updates.busy()) {
-            updateAction("check", "Check for updates", "Checks the latest GitHub release", v -> updates.check(true));
+            updateAction("check", "업데이트 확인", "GitHub 최신 릴리스를 확인합니다", v -> updates.check(true));
         } else if (updates.phase() == AppUpdateController.Phase.INSTALLING) {
-            updateAction("cancel", "Cancel installation", "Return to the update screen", v -> updates.cancelInstall());
+            updateAction("cancel", "설치 취소", "업데이트 화면으로 돌아갑니다", v -> updates.cancelInstall());
         }
-        updateAction("wifi", "Wi-Fi settings", "Connect to download updates", v -> GlassesWifiSettings.enableThenOpen(this));
-        updateAction("back", "Back", "Return to R08 Access Bridge", v -> navigateBack());
+        updateAction("wifi", "Wi-Fi 설정", "업데이트를 받으려면 Wi-Fi에 연결하세요", v -> GlassesWifiSettings.enableThenOpen(this));
+        updateAction("back", "뒤로", "R08 액세스 브리지로 돌아갑니다", v -> navigateBack());
     }
 
     private void updateAction(String id, String title, String detail, View.OnClickListener listener) {
@@ -682,9 +682,9 @@ public final class MainActivity extends Activity implements RingHealthBackend.Li
         try {
             startActivity(new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
                     Uri.parse("package:" + getPackageName())));
-            Toast.makeText(this, "Allow updates from R08, then select Install update", Toast.LENGTH_LONG).show();
+            Toast.makeText(this, "R08에서 업데이트를 허용한 뒤 업데이트 설치를 누르세요", Toast.LENGTH_LONG).show();
         } catch (RuntimeException ignored) {
-            Toast.makeText(this, "Open app settings to allow installing updates", Toast.LENGTH_LONG).show();
+            Toast.makeText(this, "앱 설정에서 업데이트 설치를 허용하세요", Toast.LENGTH_LONG).show();
         }
     }
 
@@ -716,18 +716,18 @@ public final class MainActivity extends Activity implements RingHealthBackend.Li
         boolean manualSyncQueued = snapshot != null && isManualSyncQueued(snapshot.syncStatus);
         String syncDetail = snapshot != null && (snapshot.syncing || manualSyncQueued)
                 ? snapshot.syncStatus
-                : "Last sync: " + (lastSync > 0L
-                        ? HealthValueFormatter.timestamp(lastSync) : "never");
+                : "마지막 동기화: " + (lastSync > 0L
+                        ? HealthValueFormatter.timestamp(lastSync) : "없음");
         if (syncSessionResult != null && (snapshot == null || !snapshot.syncing)) {
             syncDetail += " · " + syncSessionResult;
         }
         if (!ready && (snapshot == null || !snapshot.syncing)) {
-            syncDetail += " · Ring " + (snapshot == null
-                    ? "STARTING" : snapshot.connectionState.name());
+            syncDetail += " · 링 " + (snapshot == null
+                    ? "시작 중" : connectionStateLabel(snapshot.connectionState));
         }
         boolean syncEnabled = snapshot == null || !snapshot.syncing;
-        healthAction("Sync all", syncDetail,
-                snapshot != null && snapshot.syncing ? "…" : manualSyncQueued ? "WAIT" : "",
+        healthAction("전체 동기화", syncDetail,
+                snapshot != null && snapshot.syncing ? "…" : manualSyncQueued ? "대기" : "",
                 v -> {
                     syncAttemptedThisVisit = true;
                     syncSessionResult = null;
@@ -743,14 +743,14 @@ public final class MainActivity extends Activity implements RingHealthBackend.Li
 
         int todaySteps = snapshot == null ? 0 : snapshot.todaySteps;
         String stepSync = snapshot == null || snapshot.lastStepSyncAt <= 0L
-                ? "never" : HealthValueFormatter.timestamp(snapshot.lastStepSyncAt);
-        healthAction("Steps", "Today · Last sync: " + stepSync + " · resets at midnight",
+                ? "없음" : HealthValueFormatter.timestamp(snapshot.lastStepSyncAt);
+        healthAction("걸음", "오늘 · 마지막 동기화: " + stepSync + " · 자정에 초기화",
                 Integer.toString(todaySteps), v -> showHealthSteps(), true);
 
         SleepSession latestSleep = snapshot == null ? null : snapshot.latestSleep;
-        String sleepDetail = latestSleep == null ? "No sleep sessions yet"
+        String sleepDetail = latestSleep == null ? "아직 수면 기록이 없습니다"
                 : SleepUiFormatter.sessionDetail(latestSleep);
-        healthAction("Sleep", sleepDetail,
+        healthAction("수면", sleepDetail,
                 latestSleep == null ? "--"
                         : SleepUiFormatter.duration(latestSleep.totalSleepMinutes()),
                 v -> showHealthSleep(), true);
@@ -761,19 +761,19 @@ public final class MainActivity extends Activity implements RingHealthBackend.Li
         long lastAutosync = snapshot != null
                 ? snapshot.lastPeriodicSyncAt
                 : RingHealthBackend.savedLastPeriodicSyncAt(this);
-        healthAction("Autosync",
-                "Last autosync: " + (lastAutosync > 0L
-                        ? HealthValueFormatter.timestamp(lastAutosync) : "never"),
-                autosyncEnabled ? "ON" : "OFF",
+        healthAction("자동 동기화",
+                "마지막 자동 동기화: " + (lastAutosync > 0L
+                        ? HealthValueFormatter.timestamp(lastAutosync) : "없음"),
+                autosyncEnabled ? "켜짐" : "꺼짐",
                 v -> showHealthAutosync(), true);
-        healthAction("Backup", "Export or import persistent Health history", "",
+        healthAction("백업", "건강 기록을 내보내거나 가져옵니다", "",
                 v -> showHealthBackup(), true);
     }
 
     private void addHealthMetricAction(HealthMetric metric) {
         HealthSample sample = healthSnapshot == null ? null : healthSnapshot.latest.get(metric);
-        String detail = sample == null ? "No measurements yet"
-                : "Last measured " + HealthValueFormatter.timestamp(sample.observedAtEpochMs());
+        String detail = sample == null ? "측정 기록 없음"
+                : "마지막 측정 " + HealthValueFormatter.timestamp(sample.observedAtEpochMs());
         healthAction(healthMetricTitle(metric), detail,
                 HealthValueFormatter.menu(this, metric, sample),
                 v -> showHealthMetric(metric), true);
@@ -791,10 +791,10 @@ public final class MainActivity extends Activity implements RingHealthBackend.Li
         boolean supported = snapshot == null || snapshot.capabilities.supportsManual(metric);
         boolean measureEnabled = active || (ready && supported && !snapshot.syncing
                 && snapshot.activeMeasurement == null);
-        String measureTitle = active ? "Hold Still" : "Measure Now";
+        String measureTitle = active ? "움직이지 마세요" : "지금 측정";
         String measureDetail = active ? measurementRemaining(snapshot)
-                : supported ? "Start a new " + healthMetricTitle(metric) + " measurement"
-                : "Not supported by the connected ring";
+                : supported ? healthMetricTitle(metric) + " 측정을 시작합니다"
+                : "연결된 링이 지원하지 않습니다";
         healthAction(measureTitle, measureDetail,
                 active ? measurementTimer(snapshot) : "",
                 v -> {
@@ -808,10 +808,10 @@ public final class MainActivity extends Activity implements RingHealthBackend.Li
         if (active) addMeasurementProgress(snapshot);
 
         HealthSample latest = snapshot == null ? null : snapshot.latest.get(metric);
-        String latestDetail = latest == null ? "No historical or manual measurement"
+        String latestDetail = latest == null ? "저장된 측정 기록이 없습니다"
                 : HealthValueFormatter.timestamp(latest.observedAtEpochMs())
-                        + " · " + (latest.source() == HealthSample.Source.MANUAL ? "Manual" : "History");
-        healthInfoRow("Latest measurement", latestDetail,
+                        + " · " + (latest.source() == HealthSample.Source.MANUAL ? "직접 측정" : "기록");
+        healthInfoRow("최근 측정", latestDetail,
                 HealthValueFormatter.menu(this, metric, latest));
 
         TextView chartTitle = new TextView(this);
@@ -835,8 +835,8 @@ public final class MainActivity extends Activity implements RingHealthBackend.Li
 
         if (metric == HealthMetric.TEMPERATURE) {
             boolean fahrenheit = TemperatureUnitSettings.isFahrenheit(this);
-            healthAction("Temperature units",
-                    "Used in this menu, graph, and HUD", fahrenheit ? "°F" : "°C",
+            healthAction("온도 단위",
+                    "메뉴, 그래프, HUD에 함께 적용됩니다", fahrenheit ? "°F" : "°C",
                     v -> {
                         TemperatureUnitSettings.setFahrenheit(this, !fahrenheit);
                         refreshHealthHud();
@@ -859,9 +859,9 @@ public final class MainActivity extends Activity implements RingHealthBackend.Li
                 HealthHudSettings.TEMPERATURE_HIGH_THRESHOLD_CELSIUS);
         String thresholdText = String.format(Locale.US, "%.1f °%s", threshold,
                 fahrenheit ? "F" : "C");
-        healthAction("High temperature only",
-                "Show on HUD only at or above " + thresholdText,
-                enabled ? "ON" : "OFF",
+        healthAction("고온만 표시",
+                thresholdText + " 이상일 때만 HUD에 표시",
+                enabled ? "켜짐" : "꺼짐",
                 v -> {
                     HealthHudSettings.setTemperatureHighOnly(this, !enabled);
                     refreshHealthHud();
@@ -876,19 +876,19 @@ public final class MainActivity extends Activity implements RingHealthBackend.Li
                 ? AutoMeasurementSettings.UNKNOWN
                 : snapshot.autoMeasurementSettings.forMetric(metric);
         boolean settingsBusy = snapshot != null && snapshot.autoMeasurementSettings.updating;
-        String autoDetail = !auto.loaded() ? "Reading setting from the ring"
-                : auto.enabled() ? "Automatic measurement is enabled"
-                : "Automatic measurement is disabled";
-        healthAction("Auto measurement", autoDetail,
-                auto.loaded() && auto.enabled() ? "ON" : "OFF",
+        String autoDetail = !auto.loaded() ? "링에서 설정을 읽는 중"
+                : auto.enabled() ? "자동 측정 켜짐"
+                : "자동 측정 꺼짐";
+        healthAction("자동 측정", autoDetail,
+                auto.loaded() && auto.enabled() ? "켜짐" : "꺼짐",
                 v -> activityBleController.setAutoMeasurement(metric, !auto.enabled()),
                 ready && auto.loaded() && !settingsBusy && snapshot != null
                         && !snapshot.syncing && snapshot.activeMeasurement == null);
 
         if (metric == HealthMetric.HEART_RATE && auto.loaded()) {
-            healthAction("Measurement period",
-                    "Choose the ring auto-measurement interval",
-                    auto.intervalMinutes() > 0 ? auto.intervalMinutes() + " min" : "--",
+            healthAction("측정 주기",
+                    "링 자동 측정 간격을 고릅니다",
+                    auto.intervalMinutes() > 0 ? auto.intervalMinutes() + "분" : "--",
                     v -> showHealthInterval(), ready && !settingsBusy);
         }
 
@@ -896,15 +896,15 @@ public final class MainActivity extends Activity implements RingHealthBackend.Li
         boolean effectiveHud = HealthHudSettings.isEffective(this, metric, auto);
         String hudDetail;
         if (!auto.loaded()) {
-            hudDetail = "Waiting for the auto-measurement setting";
+            hudDetail = "자동 측정 설정을 기다리는 중";
         } else if (!auto.enabled()) {
-            hudDetail = "Blocked while auto measurement is off · saved "
-                    + (storedHud ? "ON" : "OFF");
+            hudDetail = "자동 측정이 꺼져 있으면 표시하지 않습니다 · 저장됨 "
+                    + (storedHud ? "켜짐" : "꺼짐");
         } else {
-            hudDetail = "Show [icon] [value] above the glasses battery";
+            hudDetail = "안경 배터리 위에 [아이콘] [값]을 표시합니다";
         }
-        healthAction("Show on HUD", hudDetail,
-                effectiveHud ? "ON" : "OFF",
+        healthAction("HUD에 표시", hudDetail,
+                effectiveHud ? "켜짐" : "꺼짐",
                 v -> {
                     HealthHudSettings.setStoredEnabled(this, metric, !storedHud);
                     refreshHealthHud();
@@ -918,14 +918,14 @@ public final class MainActivity extends Activity implements RingHealthBackend.Li
                 ? AutoMeasurementSettings.UNKNOWN
                 : snapshot.autoMeasurementSettings.forMetric(HealthMetric.HEART_RATE);
         if (!auto.loaded()) {
-            healthInfoRow("Measurement period",
-                    "The ring setting has not been read yet", "--");
+            healthInfoRow("측정 주기",
+                    "링 설정을 아직 읽지 못했습니다", "--");
             return;
         }
         for (int interval : RingHealthBackend.supportedHeartRateIntervals(auto.minimumIntervalMinutes())) {
             boolean selected = interval == auto.intervalMinutes();
-            healthAction(interval + " minutes",
-                    selected ? "Current period" : "Set as the auto-measurement period",
+            healthAction(interval + "분",
+                    selected ? "현재 주기" : "자동 측정 주기로 설정",
                     selected ? "✓" : "",
                     v -> {
                         activityBleController.setHeartRateInterval(interval);
@@ -945,61 +945,61 @@ public final class MainActivity extends Activity implements RingHealthBackend.Li
         long last = snapshot != null
                 ? snapshot.lastPeriodicSyncAt
                 : RingHealthBackend.savedLastPeriodicSyncAt(this);
-        healthAction("Autosync",
-                "Last autosync: " + (last > 0L
-                        ? HealthValueFormatter.timestamp(last) : "never"),
-                enabled ? "ON" : "OFF",
+        healthAction("자동 동기화",
+                "마지막 자동 동기화: " + (last > 0L
+                        ? HealthValueFormatter.timestamp(last) : "없음"),
+                enabled ? "켜짐" : "꺼짐",
                 v -> activityBleController.setPeriodicSyncEnabled(!enabled),
                 activityBleController != null);
 
         String periodDetail;
         if (!enabled) {
-            periodDetail = "Enable autosync to change the period";
+            periodDetail = "주기를 바꾸려면 자동 동기화를 켜세요";
         } else if (snapshot != null && snapshot.nextPeriodicSyncAt > 0L) {
-            periodDetail = "Next autosync: "
+            periodDetail = "다음 자동 동기화: "
                     + HealthValueFormatter.timestamp(snapshot.nextPeriodicSyncAt);
         } else {
-            periodDetail = "Battery-aware wakeup while the glasses sleep";
+            periodDetail = "안경이 잠든 동안에도 배터리를 살펴 깨웁니다";
         }
-        healthAction("Autosync period", periodDetail, interval + "m",
+        healthAction("자동 동기화 주기", periodDetail, interval + "분",
                 v -> activityBleController.setPeriodicSyncInterval(nextAutosyncInterval(interval)),
                 enabled && activityBleController != null);
 
         boolean backgroundAccess = HealthBackgroundAccess.isGranted(this);
-        healthAction("Background access",
+        healthAction("백그라운드 허용",
                 backgroundAccess
-                        ? "Autosync may wake the app while the glasses sleep"
-                        : "Required for alarms while the app is closed or the glasses sleep",
-                backgroundAccess ? "OK" : "REQUIRED",
+                        ? "안경이 잠든 동안 자동 동기화가 앱을 깨울 수 있습니다"
+                        : "앱이 닫혀 있거나 안경이 잠든 동안 예약 실행에 필요합니다",
+                backgroundAccess ? "허용됨" : "필요",
                 v -> HealthBackgroundAccess.request(this), !backgroundAccess);
     }
 
     private void renderHealthSleep() {
         RingHealthSnapshot snapshot = healthSnapshot;
         String lastSync = snapshot == null || snapshot.lastSleepSyncAt <= 0L
-                ? "Never synced"
+                ? "동기화한 적 없음"
                 : HealthValueFormatter.timestamp(snapshot.lastSleepSyncAt);
 
-        healthInstructionRow("Automatic sleep detection",
-                "R08 detects night and daytime sleep automatically. Sleep history is loaded by "
-                        + "Sync all and Health Autosync; ring recording needs no separate switch.");
-        healthInfoRow("Last sleep sync",
-                lastSync + " · imported by Sync all and Autosync", "");
+        healthInstructionRow("수면 자동 감지",
+                "R08은 밤잠과 낮잠을 스스로 감지합니다. 수면 기록은 전체 동기화와 "
+                        + "자동 동기화로 불러오며, 링 녹음은 따로 켤 필요가 없습니다.");
+        healthInfoRow("마지막 수면 동기화",
+                lastSync + " · 전체 동기화와 자동 동기화로 가져옴", "");
 
         if (snapshot == null) {
-            healthInfoRow("Sleep history", "Waiting for ring data", "--");
+            healthInfoRow("수면 기록", "링 데이터를 기다리는 중", "--");
             return;
         }
         if (!snapshot.capabilities.newSleepProtocol) {
-            healthInfoRow("Sleep history",
-                    "The connected ring does not report the new sleep protocol", "--");
+            healthInfoRow("수면 기록",
+                    "연결된 링이 새 수면 프로토콜을 지원하지 않습니다", "--");
             return;
         }
 
         List<SleepSession> recent = SleepUiFormatter.recentSessions(snapshot.sleepHistory, 7);
         if (recent.isEmpty()) {
-            healthInfoRow("Sleep history",
-                    "No sleep sessions yet · the ring records sleep automatically", "--");
+            healthInfoRow("수면 기록",
+                    "아직 수면 기록이 없습니다 · 링이 수면을 자동으로 기록합니다", "--");
             return;
         }
         for (SleepSession session : recent) {
@@ -1014,8 +1014,8 @@ public final class MainActivity extends Activity implements RingHealthBackend.Li
         RingHealthSnapshot snapshot = healthSnapshot;
         int today = snapshot == null ? 0 : snapshot.todaySteps;
         String lastSync = snapshot == null || snapshot.lastStepSyncAt <= 0L
-                ? "Never synced" : HealthValueFormatter.timestamp(snapshot.lastStepSyncAt);
-        healthInfoRow("Today", "Resets automatically at local midnight · Last sync: " + lastSync,
+                ? "동기화한 적 없음" : HealthValueFormatter.timestamp(snapshot.lastStepSyncAt);
+        healthInfoRow("오늘", "자정에 자동으로 초기화 · 마지막 동기화: " + lastSync,
                 Integer.toString(today));
 
         StepHistoryChartView chart = new StepHistoryChartView(this);
@@ -1029,9 +1029,9 @@ public final class MainActivity extends Activity implements RingHealthBackend.Li
         content.addView(chart, chartParams);
 
         boolean showOnHud = HealthHudSettings.isStepsEnabled(this);
-        healthAction("Show on HUD",
-                "Show today's step count above the glasses battery",
-                showOnHud ? "ON" : "OFF",
+        healthAction("HUD에 표시",
+                "안경 배터리 위에 오늘 걸음 수를 표시합니다",
+                showOnHud ? "켜짐" : "꺼짐",
                 v -> {
                     HealthHudSettings.setStepsEnabled(this, !showOnHud);
                     refreshHealthHud();
@@ -1044,8 +1044,8 @@ public final class MainActivity extends Activity implements RingHealthBackend.Li
         SleepSession session = snapshot == null ? null
                 : SleepUiFormatter.findById(snapshot.sleepHistory, selectedSleepSessionId);
         if (session == null) {
-            healthFocusableInfoRow("Sleep session",
-                    "The selected session is not available", "--");
+            healthFocusableInfoRow("수면 기록",
+                    "고른 기록을 볼 수 없습니다", "--");
             return;
         }
 
@@ -1061,20 +1061,19 @@ public final class MainActivity extends Activity implements RingHealthBackend.Li
         content.addView(chart, chartParams);
 
         if (session.kind() == SleepSession.Kind.NIGHT) {
-            healthFocusableInfoRow("Light sleep", "Total for this session",
+            healthFocusableInfoRow("얕은잠", "이 수면의 합계",
                     SleepUiFormatter.duration(session.lightMinutes()));
-            healthFocusableInfoRow("Deep sleep", "Total for this session",
+            healthFocusableInfoRow("깊은잠", "이 수면의 합계",
                     SleepUiFormatter.duration(session.deepMinutes()));
-            healthFocusableInfoRow("REM", "Total for this session",
+            healthFocusableInfoRow("렘", "이 수면의 합계",
                     SleepUiFormatter.duration(session.remMinutes()));
-            healthFocusableInfoRow("Awake", "Total for this session",
+            healthFocusableInfoRow("깨어 있음", "이 수면의 합계",
                     SleepUiFormatter.duration(session.awakeMinutes()));
         }
 
         if (!session.stages().isEmpty()) {
-            healthFocusableInfoRow("Stage timeline",
-                    session.stages().size() + (session.stages().size() == 1
-                            ? " segment" : " segments"), "");
+            healthFocusableInfoRow("단계 흐름",
+                    session.stages().size() + "구간", "");
             for (SleepSession.Segment segment : session.stages()) {
                 healthFocusableInfoRow(SleepUiFormatter.stageLabel(segment.stage()),
                         SleepUiFormatter.range(segment.startEpochMs(), segment.endEpochMs()),
@@ -1085,7 +1084,7 @@ public final class MainActivity extends Activity implements RingHealthBackend.Li
             for (SleepSession.Interval interval : session.sleepIntervals()) {
                 int durationMinutes = (int) Math.max(0L,
                         (interval.endEpochMs() - interval.startEpochMs()) / 60_000L);
-                healthFocusableInfoRow("Sleep interval " + index++,
+                healthFocusableInfoRow("수면 구간 " + index++,
                         SleepUiFormatter.range(interval.startEpochMs(), interval.endEpochMs()),
                         SleepUiFormatter.duration(durationMinutes));
             }
@@ -1101,48 +1100,48 @@ public final class MainActivity extends Activity implements RingHealthBackend.Li
     }
 
     private void renderHealthBackup() {
-        healthInstructionRow("How import works",
-                "Import selects the backup with the newest timestamp in its filename from "
+        healthInstructionRow("가져오기 방식",
+                "가져오기는 파일 이름의 시각이 가장 최신인 백업을 "
                         + HealthBackupStorage.DISPLAY_PATH
-                        + ". It merges samples into local history and skips duplicates.");
+                        + "에서 골라 기록에 합치고, 중복은 건너뜁니다.");
         String storageDetail = HealthBackupStorage.hasAccess(this)
                 ? HealthBackupStorage.DISPLAY_PATH
-                : "File access required · opens Android settings";
-        healthAction("Export health data",
-                "Write all stored samples as a timestamped JSON backup · " + storageDetail,
+                : "파일 접근 필요 · 안드로이드 설정이 열립니다";
+        healthAction("건강 데이터 내보내기",
+                "저장된 측정값을 시각이 붙은 JSON 백업으로 만듭니다 · " + storageDetail,
                 healthBackupBusy ? "…" : "",
                 v -> exportHealthData(), !healthBackupBusy);
-        healthAction("Import health data",
-                "Import the newest timestamped JSON backup · " + storageDetail,
+        healthAction("건강 데이터 가져오기",
+                "가장 최신 시각의 JSON 백업을 가져옵니다 · " + storageDetail,
                 healthBackupBusy ? "…" : "",
                 v -> importHealthData(), !healthBackupBusy);
-        healthInfoRow("Backup status", healthBackupStatus, "");
+        healthInfoRow("백업 상태", healthBackupStatus, "");
     }
 
     private void exportHealthData() {
         if (!HealthBackupStorage.ensureAccess(this) || activityBleController == null) return;
         healthBackupBusy = true;
-        healthBackupStatus = "Exporting all stored Health samples…";
+        healthBackupStatus = "저장된 건강 측정값을 내보내는 중…";
         render();
         activityBleController.exportHealthData(HealthBackupStorage.directory(),
-                result -> finishHealthBackup("Export", result));
+                result -> finishHealthBackup("내보내기", result));
     }
 
     private void importHealthData() {
         if (!HealthBackupStorage.ensureAccess(this) || activityBleController == null) return;
         healthBackupBusy = true;
-        healthBackupStatus = "Finding the newest timestamped backup…";
+        healthBackupStatus = "가장 최신 백업을 찾는 중…";
         render();
         activityBleController.importLatestHealthData(HealthBackupStorage.directory(),
-                result -> finishHealthBackup("Import", result));
+                result -> finishHealthBackup("가져오기", result));
     }
 
     private void finishHealthBackup(String operation, HealthBackupResult result) {
         healthBackupBusy = false;
-        healthBackupStatus = (result.success ? "SUCCESS · " : "ERROR · ")
+        healthBackupStatus = (result.success ? "성공 · " : "오류 · ")
                 + result.message
                 + (result.fileName.isEmpty() ? "" : " · " + result.fileName);
-        Toast.makeText(this, operation + (result.success ? " complete" : " failed"),
+        Toast.makeText(this, operation + (result.success ? " 완료" : " 실패"),
                 Toast.LENGTH_SHORT).show();
         if (screen == Screen.HEALTH_BACKUP) render();
     }
@@ -1355,18 +1354,18 @@ public final class MainActivity extends Activity implements RingHealthBackend.Li
     private String measurementRemaining(RingHealthSnapshot snapshot) {
         long remaining = Math.max(0L, snapshot.measurementDeadlineAtEpochMs
                 - System.currentTimeMillis());
-        return "Hold still · measurement may finish early";
+        return "움직이지 마세요 · 일찍 끝날 수 있습니다";
     }
 
     private String measurementTimer(RingHealthSnapshot snapshot) {
         long remaining = Math.max(0L, snapshot.measurementDeadlineAtEpochMs
                 - System.currentTimeMillis());
-        return String.format(Locale.US, "%d s", (remaining + 999L) / 1000L);
+        return String.format(Locale.US, "%d초", (remaining + 999L) / 1000L);
     }
 
     private String healthConnectionStatus() {
-        if (healthSnapshot == null) return "Preparing ring connection";
-        return healthSnapshot.ringName + " · " + healthSnapshot.connectionState;
+        if (healthSnapshot == null) return "링 연결 준비 중";
+        return healthSnapshot.ringName + " · " + connectionStateLabel(healthSnapshot.connectionState);
     }
 
     private boolean isHealthReady(RingHealthSnapshot snapshot) {
@@ -1374,14 +1373,14 @@ public final class MainActivity extends Activity implements RingHealthBackend.Li
     }
 
     static boolean isManualSyncQueued(String status) {
-        return status != null && status.startsWith("Manual: queued");
+        return status != null && status.startsWith("수동: 대기");
     }
 
     static boolean isManualSyncTerminal(String status) {
-        return status != null && (status.startsWith("Manual: Success")
-                || status.startsWith("Manual: Partial")
-                || status.startsWith("Manual: unsupported")
-                || status.startsWith("Manual: unavailable"));
+        return status != null && (status.startsWith("수동: 완료")
+                || status.startsWith("수동: 일부 실패")
+                || status.startsWith("수동: 지원 안 됨")
+                || status.startsWith("수동: 사용할 수 없음"));
     }
 
     private long latestSyncTime(RingHealthSnapshot snapshot) {
@@ -1393,13 +1392,30 @@ public final class MainActivity extends Activity implements RingHealthBackend.Li
         return latest;
     }
 
+    private String connectionStateLabel(ConnectionState state) {
+        if (state == null) return "시작 중";
+        return switch (state) {
+            case UNPAIRED -> "페어링 안 됨";
+            case SCANNING -> "R08 찾는 중";
+            case BONDING -> "페어링 중";
+            case CONNECTING_GATT -> "연결 중";
+            case DISCOVERING_SERVICES -> "서비스 확인 중";
+            case ENABLING_NOTIFICATIONS -> "알림 설정 중";
+            case INITIALIZING -> "초기화 중";
+            case READY -> "준비됨";
+            case WAITING_FOR_WAKE -> "깨우기 대기";
+            case DISCONNECTED_RETRYING -> "다시 연결 중";
+            case FATAL_ERROR -> "오류";
+        };
+    }
+
     private String healthMetricTitle(HealthMetric metric) {
         return switch (metric) {
-            case HEART_RATE -> "Heart Rate";
+            case HEART_RATE -> "심박수";
             case SPO2 -> "SpO₂";
-            case TEMPERATURE -> "Body Temperature";
+            case TEMPERATURE -> "체온";
             case HRV -> "HRV";
-            case STRESS -> "Stress Score";
+            case STRESS -> "스트레스 점수";
         };
     }
 
@@ -2041,7 +2057,7 @@ public final class MainActivity extends Activity implements RingHealthBackend.Li
     private void probeAppType(int appType) {
         sendServiceCommand(RingControlAccessibilityService.COMMAND_PROBE_APP_TYPE,
                 RingControlAccessibilityService.EXTRA_APP_TYPE, appType);
-        Toast.makeText(this, "Probe appType " + appType, Toast.LENGTH_SHORT).show();
+        Toast.makeText(this, "AppType " + appType + " 테스트", Toast.LENGTH_SHORT).show();
     }
 
     private void startLocalSelfArm() {

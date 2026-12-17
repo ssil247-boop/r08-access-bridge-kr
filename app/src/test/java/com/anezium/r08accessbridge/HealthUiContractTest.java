@@ -174,11 +174,11 @@ public final class HealthUiContractTest {
     }
 
     @Test public void queuedManualSyncIsNotReportedAsAnError() {
-        assertTrue(MainActivity.isManualSyncQueued("Manual: queued until ring reconnects"));
-        assertFalse(MainActivity.isManualSyncTerminal("Manual: queued until ring reconnects"));
-        assertFalse(MainActivity.isManualSyncTerminal("Manual: starting"));
-        assertTrue(MainActivity.isManualSyncTerminal("Manual: Success"));
-        assertTrue(MainActivity.isManualSyncTerminal("Manual: Partial: failed SLEEP"));
+        assertTrue(MainActivity.isManualSyncQueued("수동: 대기 · 링이 다시 연결되면 시작"));
+        assertFalse(MainActivity.isManualSyncTerminal("수동: 대기 · 링이 다시 연결되면 시작"));
+        assertFalse(MainActivity.isManualSyncTerminal("수동: 시작 중"));
+        assertTrue(MainActivity.isManualSyncTerminal("수동: 완료"));
+        assertTrue(MainActivity.isManualSyncTerminal("수동: 일부 실패: SLEEP"));
     }
 
     @Test public void passiveSleepRowsAreCenteredAndClampedInTheScrollViewport() {
